@@ -1,0 +1,49 @@
+/* Inter 5.3.0 Latin subset; the package's wght.css also includes six unused language subsets. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:root { --font-ui: 'Inter Variable', 'Noto Sans SC Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', 'Segoe UI', Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #17243d; background: #f5f7fb; font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+a { color: #315bff; text-decoration: none; }
+button, input, textarea { font: inherit; }
+code, .tabular { font-variant-numeric: tabular-nums; }
+code { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 12px; }
+.muted { color: #8792a7; font-size: 12px; }
+.mb-24 { margin-bottom: 24px; }
+.full-width { width: 100%; }
+.full-loading { min-height: 65vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #7f8ba1; }
+.eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.ant-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: none; }
+.ant-btn-icon { display: inline-flex; align-items: center; }
+.ant-btn-primary { box-shadow: 0 3px 7px #315bff18; }
+.ant-card { border-color: #e7ebf3; box-shadow: 0 2px 4px #14203a02; }
+.ant-card .ant-card-head { min-height: 58px; padding: 0 24px; border-color: #edf0f6; }
+.ant-card .ant-card-head-title { font-size: 14px; font-weight: 650; }
+.ant-card .ant-card-body { padding: 24px; }
+.ant-table-wrapper .ant-table-thead > tr > th { color: #8290a7; font-size: 12px; font-weight: 500; background: #fafbfe; }
+.ant-table-wrapper .ant-table-tbody > tr > td { font-size: 12px; border-color: #edf0f5; padding-top: 18px; padding-bottom: 18px; }
+.ant-table-wrapper .ant-table-thead > tr > th::before { display: none; }
+.ant-tag { font-size: 11px; font-weight: 500; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px; }
+.ant-modal .ant-modal-title { font-size: 17px; padding-bottom: 18px; }
+.ant-form-item .ant-form-item-label > label { font-size: 12px; color: #536078; }
+.ant-input::placeholder { color: #b2bac9; }
+.ant-form-item-extra { color: #8c97aa !important; font-size: 11px !important; padding-top: 6px; }
+.table-strong { font-weight: 600; }
+.cell-stack { display: flex; flex-direction: column; gap: 5px; }
+.cell-stack small { color: #8b97aa; font-size: 11px; }
+.cell-stack strong { font-size: 12px; font-weight: 600; }
+.cell-stack code { color: #79879e; }
+.id-button.ant-btn { padding: 0; height: auto; justify-content: start; font-size: 12px; }
+.subtle-link { font-size: 11px; color: #8491a7; display: inline-flex; align-items: center; gap: 4px; }
+.subtle-link:hover { color: #315bff; }
+.card-caption { color: #8b97aa; font-size: 11px; }
+.form-hint { font-size: 11px; line-height: 1.8; color: #8c97aa; margin: 16px 0 0; }
+.data-note { color: #8994a8; font-size: 11px; line-height: 1.8; margin: 18px 0; }
+.negative-value { color: #d64d51; }
+::selection { background: #dce5ff; }

@@ -1,0 +1,97 @@
+# VS Code REST Client / JetBrains HTTP Client request collection.
+# Run individual requests in order; this file is not an automated test suite.
+@gateway = http://localhost:8080
+@trade = http://localhost:8081
+@primary = http://localhost:8091
+@apiKey = ag-demo-key
+@adminToken = aegis-local-example-admin
+@orderId = replace-with-create-order-response
+
+### Stream request (curl.exe -N displays chunks as they arrive)
+POST {{gateway}}/v1/chat/completions
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{"model":"demo-model","messages":[{"role":"user","content":"Say hello."}],"max_tokens":16,"stream":true,"stream_options":{"include_usage":true}}
+
+### Persistent account view (billing is asynchronous)
+GET {{trade}}/api/account
+Authorization: Bearer {{apiKey}}
+
+### First billing page; pass nextCursor as cursor for the next page
+GET {{trade}}/api/billing?limit=20
+Authorization: Bearer {{apiKey}}
+
+### Deep offset comparison
+GET {{trade}}/api/billing/offset?offset=500000&limit=20
+Authorization: Bearer {{apiKey}}
+
+### Activity metadata
+GET {{trade}}/api/vouchers/1
+Authorization: Bearer {{apiKey}}
+
+### Create or return existing order; copy response orderId above
+POST {{trade}}/api/vouchers/1/orders
+Authorization: Bearer {{apiKey}}
+
+### Inspect own order
+GET {{trade}}/api/orders/{{orderId}}
+Authorization: Bearer {{apiKey}}
+
+### Simulated payment state transition
+POST {{trade}}/api/orders/{{orderId}}/pay
+Authorization: Bearer {{apiKey}}
+
+### Update QPS quota; does not reset available token balance
+PUT {{trade}}/api/admin/tenants/1/quota
+X-Admin-Token: {{adminToken}}
+Content-Type: application/json
+
+{"qpsLimit":100}
+
+### Generate coupon codes; each shard commits separately
+POST {{trade}}/api/admin/voucher-batches
+X-Admin-Token: {{adminToken}}
+Content-Type: application/json
+
+{"batchNo":"demo-001","count":10000}
+
+### Node circuit state
+GET {{gateway}}/internal/nodes
+X-Admin-Token: {{adminToken}}
+
+### Fetch upstream model IDs using the saved channel credential
+GET {{trade}}/api/admin/channels/1/models
+X-Admin-Token: {{adminToken}}
+
+### Import selected IDs as model aliases and routes (existing aliases are skipped)
+POST {{trade}}/api/admin/channels/1/models/import
+X-Admin-Token: {{adminToken}}
+Content-Type: application/json
+
+{"modelIds":["mock-model"],"inputPrice":"1","outputPrice":"2"}
+
+### Inject primary 429
+POST {{primary}}/admin/fault
+X-Admin-Token: {{adminToken}}
+Content-Type: application/json
+
+{"status":429}
+
+### Inject slow first body bytes (response headers still arrive immediately)
+POST {{primary}}/admin/fault
+X-Admin-Token: {{adminToken}}
+Content-Type: application/json
+
+{"status":200,"firstByteDelayMs":4000}
+
+### Reset mock; gateway cooldown expires separately
+POST {{primary}}/admin/reset
+X-Admin-Token: {{adminToken}}
+Content-Type: application/json
+
+{}
+
+### Inspect mock counters
+GET {{primary}}/admin/stats
+X-Admin-Token: {{adminToken}}

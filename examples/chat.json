@@ -1,0 +1,7 @@
+{
+  "model": "demo-model",
+  "messages": [{ "role": "user", "content": "Say hello." }],
+  "max_tokens": 16,
+  "stream": true,
+  "stream_options": { "include_usage": true }
+}

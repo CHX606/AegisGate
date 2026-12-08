@@ -1,0 +1,7 @@
+FROM python:3.13-slim-bookworm
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+COPY mock-upstream/*.py ./
+USER 65532:65532
+EXPOSE 8090
+CMD ["python", "server.py"]

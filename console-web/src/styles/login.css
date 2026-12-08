@@ -1,0 +1,28 @@
+.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 130px; padding: 70px 50px; background: radial-gradient(ellipse at 14% 20%, #e4ecff70, transparent 55%), #f6f8fc; position: relative; }
+.login-intro { width: 430px; position: relative; padding-bottom: 175px; }
+.login-brand { display: flex; align-items: center; gap: 10px; color: #315bff; margin-bottom: 68px; font-size: 27px; font-weight: 700; letter-spacing: -.8px; }
+.login-brand span { color: #132745; }
+.login-intro .eyebrow { color: #8e9fbf; font-size: 9px; margin-bottom: 20px; }
+.login-intro h1 { font-size: 45px; line-height: 1.48; letter-spacing: .02em; margin: 0 0 20px; font-weight: 650; color: #152743; }
+.login-intro > p { color: #8c9ab0; font-size: 13px; line-height: 2; }
+.login-pills { display: flex; gap: 10px; margin-top: 24px; }
+.login-pills span { font-size: 10px; color: #7d91ba; border: 1px solid #dfe6f4; border-radius: 20px; padding: 6px 13px; }
+.login-art { position: absolute; width: 155px; height: 155px; bottom: -10px; left: 0; color: #6d89dc; display: grid; place-items: center; transform: rotate(-9deg); }
+.login-art > div { position: absolute; width: 110px; height: 110px; border-radius: 27px; border: 1px solid #becdf270; transform: rotate(45deg); }
+.login-art > div:nth-child(2) { width: 145px; height: 145px; border-color: #d3def460; }
+.login-art > div:nth-child(3) { width: 180px; height: 180px; border-color: #e3eafa60; }
+.login-art > svg { transform: rotate(9deg); }
+.login-card { width: 410px; background: white; padding: 43px 36px 34px; border: 1px solid #e8edf7; border-radius: 17px; box-shadow: 0 18px 70px #20376808; }
+.login-card > .eyebrow { color: #9baac5; font-size: 9px; }
+.login-card h2 { font-size: 25px; font-weight: 650; margin: 12px 0 9px; letter-spacing: -.5px; }
+.login-card > .muted { margin-bottom: 31px; font-size: 12px; }
+.login-card .ant-btn-lg { height: 44px; font-size: 13px; margin-top: 5px; }
+.login-card .ant-input-affix-wrapper-lg { height: 43px; }
+.login-card .ant-input-prefix { color: #a2afc4; margin-right: 9px; }
+.auth-tabs { margin-bottom: 24px; }
+.admin-identity { display: flex; align-items: center; gap: 9px; }
+.admin-identity > span { color: #70809a; font-size: 11px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.login-note { font-size: 10px; color: #b0b9c9; line-height: 1.8; margin: 17px 0 0; }
+.login-copyright { position: absolute; bottom: 28px; left: 0; width: 100%; text-align: center; color: #a5b2c8; font-size: 8px; letter-spacing: 2px; }
+@media (max-width: 1100px) { .login-page { gap: 60px; } .login-intro { width: 350px; } .login-intro h1 { font-size: 39px; } }
+@media (max-width: 800px) { .login-page { flex-direction: column; gap: 28px; padding: 40px 20px 65px; } .login-intro { width: 100%; max-width: 410px; padding-bottom: 0; } .login-brand { margin-bottom: 25px; font-size: 24px; } .login-intro h1 { font-size: 31px; line-height: 1.45; } .login-intro > p, .login-art, .login-pills, .login-intro .eyebrow { display: none; } .login-card { width: 100%; max-width: 410px; padding: 30px 26px; } .login-copyright { bottom: 20px; font-size: 7px; } }

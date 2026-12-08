@@ -1,0 +1,173 @@
+name: aegisgate
+
+x-mock: &mock
+  build:
+    context: .
+    dockerfile: mock-upstream/Dockerfile
+  environment:
+    ADMIN_TOKEN: ${ADMIN_TOKEN:-aegis-local-example-admin}
+  healthcheck:
+    test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=2)"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+  restart: unless-stopped
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: aegisgate
+      MYSQL_USER: aegisgate
+      MYSQL_PASSWORD: ${DB_PASSWORD:-aegis-local-example-services}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-aegis-local-example-db-root}
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_0900_ai_ci]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" -D aegisgate -Nse "SELECT 1 FROM t_tenant_account LIMIT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: [redis-server, --appendonly, "yes", --appendfsync, everysec, --maxmemory-policy, noeviction]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: aegisgate
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:-aegis-local-example-services}
+    ports:
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  mock-primary:
+    <<: *mock
+    ports:
+      - "127.0.0.1:8091:8090"
+
+  mock-backup:
+    <<: *mock
+    ports:
+      - "127.0.0.1:8092:8090"
+
+  mock-fallback:
+    <<: *mock
+    ports:
+      - "127.0.0.1:8093:8090"
+
+  trade:
+    build:
+      context: .
+      dockerfile: trade-java/Dockerfile
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/aegisgate?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&rewriteBatchedStatements=true
+      DB_USER: aegisgate
+      DB_PASSWORD: ${DB_PASSWORD:-aegis-local-example-services}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      RABBIT_HOST: rabbitmq
+      RABBIT_PORT: "5672"
+      RABBIT_USER: aegisgate
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:-aegis-local-example-services}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-aegis-local-example-admin}
+      CONFIG_ENCRYPTION_KEY: ${CONFIG_ENCRYPTION_KEY:?Run python scripts/configure.py first}
+      GATEWAY_URL: http://gateway:8080
+      DEMO_MODE: ${DEMO_MODE:-true}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      ORDER_TTL_MS: ${ORDER_TTL_MS:-900000}
+      SNOWFLAKE_WORKER_ID: "1"
+      TZ: UTC
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8081/actuator/health]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway-go/Dockerfile
+    environment:
+      LISTEN_ADDR: :8080
+      MYSQL_DSN: aegisgate:${DB_PASSWORD:-aegis-local-example-services}@tcp(mysql:3306)/aegisgate?parseTime=true&loc=UTC
+      REDIS_ADDR: redis:6379
+      RABBIT_URL: amqp://aegisgate:${RABBIT_PASSWORD:-aegis-local-example-services}@rabbitmq:5672/
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-aegis-local-example-admin}
+      CONFIG_ENCRYPTION_KEY: ${CONFIG_ENCRYPTION_KEY:?Run python scripts/configure.py first}
+      LUA_DIR: /app/scripts/lua
+      TTFT_TIMEOUT_MS: ${TTFT_TIMEOUT_MS:-3000}
+      COOLDOWN_MS: ${COOLDOWN_MS:-30000}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      trade:
+        condition: service_healthy
+      mock-primary:
+        condition: service_healthy
+      mock-backup:
+        condition: service_healthy
+      mock-fallback:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, /app/gateway, healthcheck]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  console:
+    build:
+      context: .
+      dockerfile: console-web/Dockerfile
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:80"
+    depends_on:
+      trade:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1/]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  redis-data:
+  rabbit-data:

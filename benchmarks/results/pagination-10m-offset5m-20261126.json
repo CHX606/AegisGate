@@ -1,0 +1,64 @@
+{
+  "measuredAt": "2026-11-26T09:23:00.735642+00:00",
+  "settings": {
+    "url": "http://localhost:8081",
+    "offset": 5000000,
+    "limit": 20,
+    "rounds": 10,
+    "output": "benchmarks/results/pagination-10m-offset5m-20261126.json"
+  },
+  "cursor": "5242802",
+  "samples": [
+    {
+      "offset": 6631.875399994897,
+      "cursor": 29.692800002521835
+    },
+    {
+      "cursor": 23.66489999985788,
+      "offset": 6694.080999994185
+    },
+    {
+      "offset": 6448.982100002468,
+      "cursor": 13.558599996031262
+    },
+    {
+      "cursor": 25.277799999457784,
+      "offset": 6615.197599996463
+    },
+    {
+      "offset": 6759.32469998952,
+      "cursor": 36.16399999009445
+    },
+    {
+      "cursor": 24.636600006488152,
+      "offset": 6737.583499998436
+    },
+    {
+      "offset": 6624.668500007829,
+      "cursor": 34.36150000197813
+    },
+    {
+      "cursor": 23.958100005984306,
+      "offset": 6732.011100000818
+    },
+    {
+      "offset": 6747.345600000699,
+      "cursor": 18.147499999031425
+    },
+    {
+      "cursor": 20.098399996641092,
+      "offset": 6861.935300010373
+    }
+  ],
+  "offset": {
+    "meanMs": 6685.300479999569,
+    "medianMs": 6713.0460499975015,
+    "p95Ms": 6861.935300010373
+  },
+  "cursorTiming": {
+    "meanMs": 24.956019999808632,
+    "medianMs": 24.29735000623623,
+    "p95Ms": 36.16399999009445
+  },
+  "measurement": "HTTP round trip including authentication, SQL and JSON serialization"
+}
